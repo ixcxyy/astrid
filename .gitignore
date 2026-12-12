@@ -1,0 +1,13 @@
+/dist/
+/.tools/
+/extension/_metadata/
+node_modules/
+playwright-report/
+test-results/
+*.log
+.env
+.env.*
+*.pem
+*.crx
+.DS_Store
+Thumbs.db

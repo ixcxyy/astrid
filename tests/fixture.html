@@ -1,0 +1,246 @@
+<!doctype html>
+<!-- Synthetic DOM for integration tests and screenshots. No live conversations or network calls. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ein Wochenende in Kopenhagen</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --main-surface-primary: light-dark(#fff, #212121);
+      --fg: light-dark(#202020, #ececec);
+      --muted: light-dark(#666, #b4b4b4);
+      --subtle: light-dark(#f4f4f4, #303030);
+      --line: light-dark(#e4e4e4, #414141);
+    }
+    :root.dark, :root[data-theme="dark"] { color-scheme: dark; }
+    :root.light, :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      display: flex;
+      margin: 0;
+      height: 100dvh;
+      color: var(--fg);
+      background: var(--main-surface-primary);
+      font: 16px/1.6 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    button, a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button { padding: 8px; }
+    :is(button, a):hover, a[aria-current] { background: var(--subtle); }
+    svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Simplified native history, including labels, timestamps and per-chat menus. */
+    #stage-slideover-sidebar {
+      width: 260px;
+      background: light-dark(#f9f9f9, #171717);
+      overflow-y: auto;
+      padding: 14px 10px;
+      font-size: 14px;
+    }
+    nav { display: grid; }
+    nav h2 { font-size: inherit; margin: 18px 10px 6px; color: var(--muted); }
+    nav a, nav button { padding: 8px 10px; }
+    nav ul { list-style: none; margin: 0; padding: 0; }
+    nav li { position: relative; }
+    nav li a { display: block; padding-right: 28px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    nav li button { position: absolute; right: 0; top: 0; opacity: 0; }
+    nav li:hover button { opacity: 1; }
+    nav li ul { margin-left: 18px; }
+    #account { padding-top: 16px; }
+    @media (max-width: 760px) { #stage-slideover-sidebar { display: none; } }
+
+    main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    #page-header, .tools { display: flex; align-items: center; justify-content: space-between; }
+    #page-header { padding: 10px 18px 10px 14px; gap: 10px; font-size: 14px; font-weight: 500; }
+    #page-header button:first-child { margin-right: auto; font-size: 18px; font-weight: 600; }
+    #page-header button:first-child svg { width: 15px; color: var(--muted); }
+    #thread { flex: 1; min-height: 0; overflow-y: auto; padding-top: 12px; }
+    .text-base { padding: 14px 24px; }
+    .mx-auto { max-width: 740px; margin-inline: auto; }
+    .user-message-bubble-color {
+      width: fit-content;
+      max-width: 74%;
+      margin-left: auto;
+      padding: 11px 20px;
+      border-radius: 24px;
+      background: var(--subtle);
+    }
+    .markdown p { margin: 0; }
+    .markdown h2 { font-size: 1.24em; font-weight: 650; line-height: 1.35; margin: 1.2em 0 .45em; }
+    .markdown ul { margin: 0 0 1.1em; padding-left: 1.45em; }
+    .markdown li { margin: .4em 0; padding-left: .28em; }
+    .markdown strong { font-weight: 600; }
+    .markdown pre { padding: 16px; background: var(--subtle); overflow: auto; }
+    .actions { display: flex; margin: 12px -7px; color: var(--muted); }
+    .actions button { padding: 7px; }
+    .actions svg { width: 17px; height: 17px; }
+    #thread-bottom-container { padding: 12px 24px 10px; }
+    form {
+      padding: 12px 10px 9px;
+      border-radius: 28px;
+      background: light-dark(#fff, #303030);
+      box-shadow: 0 0 0 1px var(--line), 0 2px 8px #0001;
+    }
+    #prompt-textarea { margin: 2px 10px 10px; outline: none; min-height: 28px; }
+    #prompt-textarea:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
+    .tools { gap: 8px; }
+    .tools button:first-child { margin-right: auto; }
+    .tools button { border-radius: 50%; }
+    #composer-submit-button { background: var(--fg); color: var(--main-surface-primary); }
+    #composer-submit-button svg { stroke-width: 2.5; }
+    .disclaimer { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+    @media (max-width: 620px) {
+      .text-base, #thread-bottom-container { padding-inline: 14px; }
+      .user-message-bubble-color { max-width: 92%; }
+      #page-header { padding-inline: 8px; gap: 0; }
+      #page-header button:first-child { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-slideover-sidebar">
+    <nav aria-label="Chatverlauf">
+      <a id="new-chat" data-testid="sidebar-new-chat-button" href="/">Neuer Chat</a>
+      <a id="search-chats" data-testid="sidebar-search-button" href="/#search">Chats durchsuchen</a>
+      <h2>Projekte</h2>
+      <button id="new-project" data-testid="create-project-button">Neues Projekt</button>
+      <ul id="projects"></ul>
+      <h2>Deine Chats</h2>
+      <ul id="history"></ul>
+      <button id="account" data-testid="accounts-profile-button">Profilmenü öffnen</button>
+    </nav>
+  </div>
+  <main id="main">
+    <header id="page-header">
+      <button>ChatGPT <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 13v6q0 2 2 2h12q2 0 2-2v-6"/></svg>Teilen</button>
+      <button aria-label="Weitere Optionen">
+        <svg viewBox="0 0 24 24"><path stroke-width="3" d="M4.5 12h.01M12 12h.01M19.5 12h.01"/></svg>
+      </button>
+    </header>
+    <section id="thread">
+      <article data-testid="conversation-turn-1">
+        <div class="text-base">
+          <div class="mx-auto">
+            <div data-message-author-role="user">
+              <div class="user-message-bubble-color">Plane mir ein Wochenende in Kopenhagen. Ich mag Architektur, kleine Cafés und erkunde eine Stadt am liebsten zu Fuß.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article data-testid="conversation-turn-2">
+        <div class="text-base">
+          <div class="mx-auto">
+            <div data-message-author-role="assistant">
+              <div class="markdown">
+                <p>Ich würde den Samstag am Hafen verbringen und am Sonntag durch Nørrebro schlendern. So hast du kurze Wege und genug Zeit für spontane Stopps.</p>
+                <h2>Samstag · Am Wasser entlang</h2>
+                <ul>
+                  <li>Starte früh am <strong>Nyhavn</strong>, wenn sich die bunten Häuser noch im ruhigen Wasser spiegeln. Über die Fußgängerbrücke kommst du direkt nach Christianshavn.</li>
+                  <li>Folge dem Kanal bis zu den alten Lagerhäusern. Auf dem Rückweg kannst du bei <strong>Broens</strong> direkt am Wasser zu Mittag essen.</li>
+                </ul>
+                <h2>Sonntag · Cafés in Nørrebro</h2>
+                <ul>
+                  <li>Hol dir eine Zimtschnecke bei <strong>Meyers Bageri</strong> und einen Kaffee in der Jægersborggade. Hier lohnt sich ein Blick in die kleinen Keramikläden.</li>
+                  <li>Spaziere durch den <strong>Assistens Kirkegård</strong> und weiter zu den Seen. Für den letzten Kaffee such dir einen Platz an der Dronning Louises Bro.</li>
+                </ul>
+                <p><strong>Falls es regnet,</strong> lohnt sich am Samstag ein Abstecher ins Dänische Architekturzentrum im BLOX. Dort kannst du die Geschichte der Hafenfront im Trockenen erkunden.</p>
+              </div>
+            </div>
+            <div class="actions">
+              <button aria-label="Kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H6Q3 3 3 6v7q0 2 2 2"/></svg></button>
+              <button aria-label="Gute Antwort"><svg viewBox="0 0 24 24"><path id="thumb" d="M7 10v10M3 10h4l5-8q3 0 2 7h5q3 0 2 4l-2 6q-.5 2-3 2H5q-2 0-2-2Z"/></svg></button>
+              <button aria-label="Schlechte Antwort"><svg viewBox="0 0 24 24"><use href="#thumb" transform="rotate(180 12 12)"/></svg></button>
+              <button aria-label="Vorlesen"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+              <button aria-label="Erneut versuchen"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-2l2 2m0-5v5h-5m5 6a8 8 0 0 1-14 2l-2-2m0 5v-5h5"/></svg></button>
+              <button aria-label="Mehr"><svg viewBox="0 0 24 24"><path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <div id="thread-bottom-container">
+      <div class="mx-auto">
+        <form data-type="unified-composer">
+          <div id="prompt-textarea" role="textbox" aria-label="Nachricht" contenteditable="true" data-placeholder="Stelle eine Frage"></div>
+          <div class="tools">
+            <button type="button" aria-label="Dateien hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+            <button type="button" aria-label="Diktieren"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg></button>
+            <button id="composer-submit-button" type="button" aria-label="Sprachmodus"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-8v6"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <p class="disclaimer">ChatGPT kann Fehler machen. Überprüfe wichtige Informationen.</p>
+    </div>
+  </main>
+  <template id="code-example"><pre><code class="language-python">hotel = 210
+essen = 120
+print(f"Pro Person: {(hotel + essen) / 2:.2f} €")</code></pre></template>
+  <script>
+    // Generate stable URLs, with dates relative to the browser's clock for deterministic day groups.
+    function chat(number, title, daysAgo, base = '') {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = base + '/c/11111111-1111-4111-8111-1111111111' + String(number).padStart(2, '0');
+      link.textContent = title;
+      if (number === 1) link.setAttribute('aria-current', 'page');
+      const time = document.createElement('time');
+      const date = new Date();
+      date.setDate(date.getDate() - daysAgo);
+      date.setHours(0, 0, 0, 99 - number);
+      time.dateTime = date.toISOString();
+      link.append(time);
+      const options = document.createElement('button');
+      options.dataset.testid = 'conversation-options-button';
+      options.setAttribute('aria-label', 'Chatoptionen');
+      options.textContent = '…';
+      row.append(link, options);
+      return row;
+    }
+
+    const historyList = document.getElementById('history');
+    [
+      ['Ein Wochenende in Kopenhagen', 0], ['Ideen für den Newsletter', 0],
+      ['Rezept für Sauerteigbrot', 0], ['Fotobuch gestalten', 1],
+      ['Python für Datenanalyse', 1], ['Zugreise durch Italien', 2],
+      ['Meine Leseliste', 2], ['Farben für das Wohnzimmer', 3],
+      ['Wochenplanung', 4], ['Lauftraining im Frühling', 5],
+      ['Portfolio überarbeiten', 8], ['Kaffeemühle einstellen', 11]
+    ].forEach(([title, days], index) => historyList.append(chat(index + 1, title, days)));
+
+    function project(title, base, number, first, second) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = base + '/project';
+      link.textContent = title;
+      const list = document.createElement('ul');
+      list.append(chat(number, first, 3, base), chat(number + 1, second, 6, base));
+      row.append(link, list);
+      document.getElementById('projects').append(row);
+    }
+    project('Studio Nord', '/g/g-p-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-studio-nord', 13, 'Neue Bildsprache', 'Briefing für die Website');
+    project('Masterarbeit', '/g/g-p-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-masterarbeit', 15, 'Gliederung', 'Literaturrecherche');
+  </script>
+</body>
+</html>

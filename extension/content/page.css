@@ -1,0 +1,142 @@
+/* Keep the native history mounted. React owns its rows, keyboard bindings and dialogs. */
+html[data-astrid-layout] [data-astrid-native] {
+  box-sizing: border-box !important;
+  flex: 0 0 var(--astrid-inset) !important;
+  width: var(--astrid-inset) !important;
+  min-width: var(--astrid-inset) !important;
+  max-width: var(--astrid-inset) !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  border-inline-width: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* A floating rail or a screen without a history column needs room for Astrid too. */
+html[data-astrid-layout][data-astrid-inset] body {
+  box-sizing: border-box !important;
+  padding-left: var(--astrid-inset) !important;
+}
+
+/* Everything below this line is restricted to Full Experience. */
+html[data-astrid-layout="full"] {
+  --astrid-surface: var(--main-surface-primary, var(--color-background-primary, #fff));
+  --astrid-line: color-mix(in srgb, currentColor 12%, transparent);
+  --astrid-tint: color-mix(in srgb, var(--astrid-accent) 9%, var(--astrid-surface));
+  --astrid-glow: color-mix(in srgb, var(--astrid-accent) 40%, transparent);
+  --astrid-gap: 16px;
+  --astrid-leading: 1.7;
+  --astrid-gutter: clamp(14px, 3vw, 32px);
+}
+html[data-astrid-layout="full"][data-astrid-dark] {
+  --astrid-surface: var(--main-surface-primary, var(--color-background-primary, #212121));
+  --astrid-tint: color-mix(in srgb, var(--astrid-accent) 21%, var(--astrid-surface));
+}
+html[data-astrid-layout="full"][data-astrid-compact] {
+  --astrid-gap: 8px;
+  --astrid-leading: 1.5;
+}
+
+/* Override both generations of ChatGPT's responsive width tokens. Stay inside the
+   main pane so the split view, canvas and inspector can continue resizing it. */
+html[data-astrid-layout="full"] :is(
+  main, #thread, [data-app-shell-main-pane], [data-testid^="conversation-turn-"],
+  [class*="--thread-content-"], [class*="--thread-body-"], [data-thread-scroll-footer]
+) {
+  --thread-content-max-width: var(--astrid-chat) !important;
+  --thread-content-responsive-max-width: var(--astrid-chat) !important;
+  --thread-content-expanded-max-width: var(--astrid-chat) !important;
+  --thread-content-compact-max-width: var(--astrid-chat) !important;
+  --thread-body-max-width: calc(var(--astrid-chat) + 2 * var(--thread-body-inline-padding, 0px)) !important;
+}
+html[data-astrid-layout="full"] :is([data-testid^="conversation-turn-"], [data-turn-id]) > .text-base {
+  box-sizing: border-box !important;
+  margin-inline: auto !important;
+  max-width: none !important;
+  padding-inline: var(--astrid-gutter) !important;
+  padding-block: var(--astrid-gap) !important;
+}
+html[data-astrid-layout="full"] #thread-bottom-container:has(> .mx-auto > form[data-type="unified-composer"]) {
+  padding-inline: var(--astrid-gutter) !important;
+}
+html[data-astrid-layout="full"] :is(
+  [data-testid^="conversation-turn-"] > .text-base > .mx-auto,
+  [data-turn-id] > .text-base > .mx-auto,
+  [data-testid^="conversation-turn-"] > .mx-auto:not(.text-base),
+  [data-testid^="conversation-turn-"] [class*="max-w-"][class*="thread-content-max-width"],
+  .mx-auto:has(> form[data-type="unified-composer"]),
+  form[data-type="unified-composer"], form:has(#prompt-textarea)
+) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: var(--astrid-chat) !important;
+  margin-inline: auto !important;
+  min-width: 0 !important;
+}
+
+html[data-astrid-layout="full"] :is([data-message-author-role], [data-message-author-role] .markdown, #prompt-textarea) {
+  font-size: var(--astrid-font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-astrid-layout="full"] :is([data-message-author-role], [data-message-author-role] .markdown) {
+  line-height: var(--astrid-leading) !important;
+}
+html[data-astrid-layout="full"] [data-message-author-role] .markdown :is(h1,h2,h3,h4) {
+  letter-spacing: -.025em;
+  line-height: 1.32;
+  font-weight: 650;
+  text-wrap: balance;
+}
+html[data-astrid-layout="full"] [data-message-author-role="user"] :is(.user-message-bubble-color, [class*="bg-token-message-surface"]) {
+  border-radius: 20px 20px 6px 20px !important;
+  padding: calc(var(--astrid-gap) * .75) 18px !important;
+  background-color: var(--astrid-tint) !important;
+}
+html[data-astrid-layout="full"] [data-message-author-role] pre {
+  border-radius: 15px !important;
+  border: 1px solid var(--astrid-line);
+  font-size: .9em;
+  line-height: 1.6;
+  max-width: 100%;
+}
+html[data-astrid-layout="full"] [data-message-author-role] code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+html[data-astrid-layout="full"] [data-message-author-role] code:not(pre *, [class*="language-"]) {
+  border-radius: 5px;
+  padding: .12em .34em;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+html[data-astrid-layout="full"] :is(form[data-type="unified-composer"], form:has(#prompt-textarea)) {
+  --composer-border-radius: 24px;
+  --composer-radius: 24px;
+  border-radius: 24px !important;
+  box-shadow: 0 0 0 1px var(--astrid-line), 0 6px 26px #2418560c !important;
+}
+html[data-astrid-layout="full"] :is(form[data-type="unified-composer"], form:has(#prompt-textarea)):focus-within {
+  box-shadow: 0 0 0 1.5px var(--astrid-glow), 0 6px 26px #24185610 !important;
+}
+html[data-astrid-layout="full"] :is(#composer-submit-button, [data-testid="send-button"]):enabled:not([aria-disabled="true"]) {
+  color: #fff !important;
+  background-color: var(--astrid-accent) !important;
+}
+html[data-astrid-layout="full"] :is([data-testid^="conversation-turn-"], #page-header, [data-app-shell-page-header]) button {
+  border-radius: 10px;
+}
+html[data-astrid-layout="full"] [role="menu"] {
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px var(--astrid-line), 0 10px 32px #1513221a;
+}
+html[data-astrid-layout="full"] [role="menuitem"] { border-radius: 9px; }
+html[data-astrid-layout="full"] :is([role="menuitem"][data-highlighted], [data-testid^="conversation-turn-"] button:hover) {
+  background-color: var(--astrid-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-astrid-layout="full"][data-astrid-motion] :is(
+    form[data-type="unified-composer"], [data-testid^="conversation-turn-"] button, [role="menuitem"]
+  ) { transition: box-shadow .18s ease, background-color .15s ease; }
+}

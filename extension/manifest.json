@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Astrid für ChatGPT",
+  "short_name": "Astrid",
+  "version": "1.0.0",
+  "description": "ChatGPT mit flexibler Seitenleiste, Projekten, Favoriten und einem zentrierten Lesemodus. Ohne Tracking.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "assets/16.png",
+    "32": "assets/32.png",
+    "48": "assets/48.png",
+    "128": "assets/128.png"
+  },
+  "action": {
+    "default_title": "Astrid – Einstellungen",
+    "default_popup": "popup/index.html"
+  },
+  "background": { "service_worker": "documents.js" },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*"],
+    "run_at": "document_idle",
+    "css": ["content/page.css"],
+    "js": [
+      "shared/store.js", "shared/icons.js", "shared/settings.js",
+      "content/native.js", "content/documents.js", "content/library.js",
+      "content/ui.js", "content/actions.js", "content/sidebar.js"
+    ]
+  }],
+  "web_accessible_resources": [{
+    "matches": ["https://chatgpt.com/*"],
+    "resources": ["shared/settings.css", "content/sidebar.css"]
+  }]
+}

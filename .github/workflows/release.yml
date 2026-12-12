@@ -1,0 +1,64 @@
+name: Astrid
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      asset: ${{ steps.package.outputs.asset }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test tests/*.test.mjs
+      - name: ZIP erstellen und prüfen
+        id: package
+        run: |
+          node scripts/package.mjs
+          version=$(node -p "require('./extension/manifest.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Erwarteter Tag v$version stimmt nicht mit dem gepushten Tag überein."
+            exit 1
+          fi
+          asset="astrid-$version.zip"
+          unzip -t "dist/$asset"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/${{ steps.package.outputs.asset }}
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.asset }}
+          skip-decompress: true
+      - name: GitHub Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ needs.build.outputs.asset }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Astrid $GITHUB_REF_NAME" \
+            --notes "[Astrid herunterladen]($url/releases/download/$GITHUB_REF_NAME/$ASSET) · [Installation]($url/blob/$GITHUB_REF_NAME/README.md) · [Änderungen]($url/blob/$GITHUB_REF_NAME/CHANGELOG.md)"
